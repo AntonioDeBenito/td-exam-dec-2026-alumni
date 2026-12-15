@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: api-gw
-          image: [placeholder]
+          image: [placeholder] #aqui hay que poner el nombre con el que se suba, es decir lo de grc (hardcodear?)
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -30,13 +30,13 @@ spec:
               readOnly: true
           readinessProbe:
             httpGet:
-              path: [placeholder]
+              path: "/health" #checkear
               port: 8080
             initialDelaySeconds: 5
             periodSeconds: 5
           livenessProbe:
             httpGet:
-              path: [placeholder]
+              path: "/live" #checkear
               port: 8080
             initialDelaySeconds: 15
             periodSeconds: 10

@@ -5,10 +5,10 @@ metadata:
   labels:
     app: api-gw
 spec:
-  type: [placeholder]
+  type: LoadBalancer #checkear
   selector:
     app: api-gw
   ports:
     - name: http
-      port: [placeholder]
-      targetPort: [placeholder]
+      port: 8080 #esto diria que el 8080 porque es el que hay como defaul
+      targetPort: 8080 #checkear

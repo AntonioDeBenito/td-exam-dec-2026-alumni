@@ -5,10 +5,10 @@ metadata:
   labels:
     app: redis
 spec:
-  type: [placeholder]
+  type: ClusterIP #revisar esto
   selector:
     app: redis
   ports:
     - name: redis
-      port: [placeholder]
-      targetPort: [placeholder]
+      port: 6379 #creo que no deberia de haber problema con esto, revisar por si acaso. (pongo 8080 porque es lo default)
+      targetPort: 6379 #confirmas esto
