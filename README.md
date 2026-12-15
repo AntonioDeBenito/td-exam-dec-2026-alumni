@@ -26,11 +26,11 @@ Los pods Redis utilizan directamente `redis:7-alpine`.
 | Recurso | Réplicas / tipo | Puerto | Función |
 | --- | --- | --- | --- |
 | `Deployment/api-gw` | 2 pods | `8080/TCP` en el contenedor | Ejecuta la API FastAPI. Sus sondas consultan `/health` (readiness) y `/live` (liveness). |
-| `Service/api-gw-svc` | `TBD` | `80/TCP` → `8080/TCP` | Expone la API fuera del clúster mediante un balanceador de GCP. |
-| `StatefulSet/redis` | 2 pods | `TBD/TCP` en cada contenedor | Ejecuta Redis. `redis-0` es el principal y recibe escrituras; el segundo pod replica al principal. Cada pod solicita un volumen persistente de `500Mi`. |
-| `Service/redis-svc` | `TBD` | `TBD/TCP` → `TBD/TCP` | Acceso interno al servicio Redis para lecturas. El tráfico se distribuye entre los pods seleccionados. |
-| `Service/redis-hl-svc` | Headless (`TBD`) | `TBD/TCP` → `TBD/TCP` | Proporciona DNS estable para los pods Redis. |
-| `ConfigMap/api-gw-config` | Configuración | — | Define el puerto HTTP `TBD`, los destinos Redis de lectura y escritura y el puerto Redis `TBD`. |
+| `Service/api-gw-svc` | `LoadBalancer` | `80/TCP` → `8080/TCP` | Expone la API fuera del clúster mediante un balanceador de GCP. |
+| `StatefulSet/redis` | 2 pods | `6379/TCP` en cada contenedor | Ejecuta Redis. `redis-0` es el principal y recibe escrituras; el segundo pod replica al principal. Cada pod solicita un volumen persistente de `500Mi`. |
+| `Service/redis-svc` | `ClusterIP` | `6379/TCP` → `6379/TCP` | Acceso interno al servicio Redis para lecturas. El tráfico se distribuye entre los pods seleccionados. |
+| `Service/redis-hl-svc` | Headless (`clusterIP: None`) | `6379/TCP` → `6379/TCP` | Proporciona DNS estable para los pods Redis. |
+| `ConfigMap/api-gw-config` | Configuración | — | Define el puerto HTTP `8080`, los destinos Redis de lectura y escritura y el puerto Redis `6379`. |
 | `Secret/redis-secret` | Credencial | — | Proporciona la contraseña de Redis a los contenedores mediante un fichero montado. |
 
 La API recibe las escrituras de `POST /notes` y `DELETE /notes/{note_id}` a
@@ -48,9 +48,9 @@ GitHub Actions.
 | Fichero | Descripción |
 | --- | --- |
 | [`terraform/main.tf`](terraform/main.tf) | Declara el clúster GKE y un pool de nodos. El clúster usa la red y subred `default`, elimina el pool predeterminado y desactiva la protección contra borrado. El pool define el tipo y número de nodos, discos de `20 GB` y el scope OAuth `cloud-platform`. |
-| [`terraform/providers.tf`](terraform/providers.tf) | Fija el proveedor Google de HashiCorp en la versión `6.5.0` y configura proyecto, región, zona y credenciales. El JSON de credenciales se espera en una ruta relativa fuera del repositorio (`../../tucertificado.json`). |
+| [`terraform/providers.tf`](terraform/providers.tf) | Fija el proveedor Google de HashiCorp en la versión `6.5.0` y configura proyecto, región, zona y credenciales. El JSON de credenciales se espera en la ruta relativa indicada en el proveedor. |
 | [`terraform/variables.tf`](terraform/variables.tf) | Declara las entradas para proyecto, red, región, zona, nombre del clúster, número de nodos y tipo de máquina. |
-| [`terraform/terraform.tfvars`](terraform/terraform.tfvars) | Proporciona los valores del entorno incluidos en el repositorio: proyecto `TBD`, zona `europe-west4-a`, región `europe-west4`, clúster `TBD`, 2 nodos y tipo `e2-small`. Ajústalos al entorno antes de aplicar Terraform. |
+| [`terraform/terraform.tfvars`](terraform/terraform.tfvars) | Proporciona los valores del entorno incluidos en el repositorio: proyecto `imat-td-2026-202313676`, zona `us-central1-c`, región `us-central1`, clúster `antonio-db-td2026`, 2 nodos y tipo `e2-small`. Ajústalos al entorno antes de aplicar Terraform. |
 | [`terraform/outputs.tf`](terraform/outputs.tf) | Expone el nombre del clúster y su endpoint Kubernetes. |
 
 

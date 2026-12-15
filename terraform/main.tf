@@ -6,7 +6,7 @@ resource "google_container_cluster" "primary" {
   initial_node_count       = 1
   deletion_protection = false
 
-  network    = "default"
+  network    = var.gcp-network
   subnetwork = "default"
 }
 

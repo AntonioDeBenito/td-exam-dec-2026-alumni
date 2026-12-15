@@ -10,5 +10,5 @@ spec:
     app: redis
   ports:
     - name: redis
-      port: 80 #de nuevo, revisar esto
+      port: 6379
       targetPort: 6379 #confirmas esto

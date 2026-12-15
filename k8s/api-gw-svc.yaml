@@ -10,5 +10,5 @@ spec:
     app: api-gw
   ports:
     - name: http
-      port: 8080 #esto diria que el 8080 porque es el que hay como defaul
+      port: 80
       targetPort: 8080 #checkear
