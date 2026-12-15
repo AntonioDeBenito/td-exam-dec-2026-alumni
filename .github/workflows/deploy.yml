@@ -9,7 +9,7 @@ env:
   PROJECT_ID: {{ vars.GCP_PROJECT_ID }} #revisar
   GKE_CLUSTER: {{ vars.GKE_CLUSTER }}
   GKE_ZONE: {{ vars.GKE_ZONE }}
-  IMAGE_NAME_API: "gcr.io/{{ vars.GKE_PROJECT_ID }}/api" #aqui hay que tocar
+  IMAGE_NAME_API: "gcr.io/{{ vars.GKE_PROJECT_ID }}/api" 
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -26,17 +26,16 @@ jobs:
     - name: Get GKE credentials
       env:
         CLOUDSDK_CONTAINER_USE_APPLICATION_DEFAULT_CREDENTIALS: true
-      run: gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE #va el nombte del cluster en lo primer
+      run: gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE 
 
     - name: Configure Docker
       run: gcloud auth configure-docker gcr.io
-    #revisar todo lo de abajo. En docker hay que subir una vez el latest y otra vez la conreta del commit
     - name: Build and push Docker image api
       run: |
         docker build -t "{$IMAGE_NAME_API}:commit" -f src/Dockerfile src
         docker build -t "{$IMAGE_NAME_API}:latest" -f src/Dockerfile src
         docker push "{$IMAGE_NAME_API}:commit"
-        docker push "{$IMAGE_NAME_API}:commit"
+        docker push "{$IMAGE_NAME_API}:latest"
 
     - name: Deploy to GKE
       run: |
