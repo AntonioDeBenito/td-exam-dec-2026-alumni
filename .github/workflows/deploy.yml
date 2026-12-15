@@ -7,9 +7,9 @@ on:
 
 env:
   PROJECT_ID: {{ vars.GCP_PROJECT_ID }} 
-  GKE_CLUSTER: {{ vars.GKE_CLUSTER }}
-  GKE_ZONE: {{ vars.GKE_ZONE }}
-  IMAGE_NAME_API: "gcr.io/{{ vars.GKE_PROJECT_ID }}/api" 
+  GKE_CLUSTER: {{ vars.GKE_CLUSTER }} 
+  GKE_ZONE: {{ vars.GKE_ZONE }} 
+  IMAGE_NAME_API: "gcr.io/$PROJECT_ID/api"
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -26,24 +26,25 @@ jobs:
     - name: Get GKE credentials
       env:
         CLOUDSDK_CONTAINER_USE_APPLICATION_DEFAULT_CREDENTIALS: true
-      run: gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE 
+      run: gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE
 
     - name: Configure Docker
       run: gcloud auth configure-docker gcr.io
+
     - name: Build and push Docker image api
       run: |
-        docker build -t "{$IMAGE_NAME_API}:commit" -f src/Dockerfile src
-        docker build -t "{$IMAGE_NAME_API}:latest" -f src/Dockerfile src
-        docker push "{$IMAGE_NAME_API}:commit"
-        docker push "{$IMAGE_NAME_API}:latest"
+        docker build -t $IMAGE_NAME_API -f src/Dockerfile src
+        docker build -t $IMAGE_NAME_API -f src/Dockerfile src
+        docker push $IMAGE_NAME_API
+        docker push $IMAGE_NAME_API
 
     - name: Deploy to GKE
       run: |
         kubectl apply -f "k8s/api-gw-configmap.yaml"
-        kubectl apply -f "k8s/redis-secret.yaml"
         kubectl apply -f "k8s/api-gw-deployment.yaml"
         kubectl apply -f "k8s/api-gw-svc.yaml"
+        kubectl apply -f "k8s/redis-secret.yaml"
         kubectl apply -f "k8s/redis-hl-svc.yaml"
         kubectl apply -f "k8s/redis-statefulset.yaml"
-        kubectl apply -f "k8s/redis-svc.yaml"
-        kubectl rollout restart deployment/api-gw
+        kubectl apply -f "redis-svc.yaml"
+        kubectl rollout restart deployment/api-gw   
