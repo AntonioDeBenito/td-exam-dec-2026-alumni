@@ -5,10 +5,10 @@ metadata:
   labels:
     app: redis
 spec:
-  clusterIP: None #checkear
+  clusterIP: None 
   selector:
     app: redis
   ports:
     - name: redis
       port: 6379
-      targetPort: 6379 #confirmas esto
+      targetPort: 6379 #confirmar esto

@@ -10,5 +10,5 @@ spec:
     app: redis
   ports:
     - name: redis
-      port: 6379 #creo que no deberia de haber problema con esto, revisar por si acaso. (pongo 8080 porque es lo default)
+      port: 6379 
       targetPort: 6379 #confirmas esto

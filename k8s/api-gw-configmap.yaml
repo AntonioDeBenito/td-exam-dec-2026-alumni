@@ -5,7 +5,7 @@ metadata:
   labels:
     app: api-gw
 data:
-  #todas las de abajo asgeurarse que estan bien (los puertos es por los defaults del archivo)
+  
   config.json: |
     {
       "port": 8080, 
